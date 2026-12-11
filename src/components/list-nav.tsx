@@ -42,7 +42,7 @@ export function NewListForm({ autoOpen = false, onCreated }: { autoOpen?: boolea
     return (
       <button
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-accent hover:bg-accent-soft"
+        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-accent-text hover:bg-accent-soft"
       >
         <Plus size={18} aria-hidden />
         New list
@@ -95,6 +95,12 @@ export function NewListForm({ autoOpen = false, onCreated }: { autoOpen?: boolea
   );
 }
 
+/** A stable colour for each list, by its place in the sidebar. */
+const LIST_COLORS = ["#7ac143", "#f5b82e", "#9b9c95", "#5b8def", "#e5735c", "#a77ee0", "#2fb5a8"];
+export function listColor(index: number) {
+  return LIST_COLORS[index % LIST_COLORS.length];
+}
+
 export function ListNav({ large = false }: { large?: boolean }) {
   const { lists } = useLists();
   const pathname = usePathname();
@@ -103,7 +109,7 @@ export function ListNav({ large = false }: { large?: boolean }) {
     <nav aria-label="Your lists">
       {lists.length > 0 && (
         <ul className="space-y-0.5">
-          {lists.map((list) => {
+          {lists.map((list, index) => {
             const href = `/lists/${list.id}`;
             const active = pathname === href;
             return (
@@ -111,13 +117,18 @@ export function ListNav({ large = false }: { large?: boolean }) {
                 <Link
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-lg px-3 ${large ? "py-3.5 text-[16px]" : "py-2 text-[15px]"} ${
+                  className={`flex items-center gap-3 rounded-lg px-3 ${large ? "py-3.5 text-[16px]" : "py-2.5 text-[15px]"} ${
                     active ? "bg-accent-soft font-semibold text-ink" : "text-ink hover:bg-surface-2"
                   }`}
                 >
+                  <span
+                    aria-hidden
+                    className="size-2 shrink-0 rounded-[3px]"
+                    style={{ backgroundColor: listColor(index) }}
+                  />
                   <span className="min-w-0 flex-1 truncate">{list.name}</span>
                   <span
-                    className={`text-sm tabular-nums ${list.openCount ? "text-ink-muted" : "text-ink-faint"}`}
+                    className={`text-sm tabular-nums ${active ? "font-semibold text-ink" : list.openCount ? "text-ink-muted" : "text-ink-faint"}`}
                     aria-label={`${list.openCount} open`}
                   >
                     {list.openCount}

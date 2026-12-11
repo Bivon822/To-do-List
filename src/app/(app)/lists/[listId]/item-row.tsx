@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { CalendarDays, GripVertical, Pencil, Trash2, X } from "lucide-react";
+import { CalendarDays, CircleAlert, Clock, GripVertical, Pencil, Trash2, X } from "lucide-react";
 import { TickBox } from "@/components/tick-box";
 import { describeDue, type DueTone } from "@/lib/client/dates";
 import type { ItemDTO } from "@/lib/data/items";
@@ -21,19 +21,28 @@ type RowProps = {
 const toneClass: Record<DueTone, string> = {
   overdue: "bg-danger-soft text-danger",
   today: "bg-warn-soft text-warn",
-  soon: "bg-accent-soft text-accent",
-  later: "bg-surface-2 text-ink-muted border border-line",
+  soon: "bg-accent-soft text-accent-text",
+  later: "bg-surface-2 text-ink-muted",
   done: "text-ink-faint",
+};
+
+const toneIcon: Record<DueTone, typeof CalendarDays> = {
+  overdue: CircleAlert,
+  today: Clock,
+  soon: CalendarDays,
+  later: CalendarDays,
+  done: CalendarDays,
 };
 
 export function DueChip({ item, today }: { item: ClientItem; today: string | null }) {
   const due = describeDue(item.dueDate, today, item.done);
   if (!due) return null;
+  const Icon = toneIcon[due.tone];
   return (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ${toneClass[due.tone]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold ${toneClass[due.tone]}`}
     >
-      <CalendarDays size={12} aria-hidden />
+      <Icon size={13} aria-hidden />
       <span aria-hidden>{due.label}</span>
       <span className="sr-only">{due.srLabel}</span>
     </span>
@@ -82,7 +91,7 @@ function EditForm({
           onCancel();
         }
       }}
-      className="flex-1 py-1"
+      className="min-w-0 flex-1 py-1"
       noValidate
     >
       <label htmlFor={`edit-${item.id}`} className="sr-only">
@@ -162,9 +171,12 @@ function RowBody({
   };
 
   return (
-    <div data-done={item.done} className="group flex items-start gap-1.5 py-1.5 sm:gap-2">
-      <div className="flex h-10 w-6 shrink-0 items-center justify-center">{handle}</div>
-      <div className="flex h-10 items-center">
+    <div data-done={item.done} className="group relative flex items-center gap-2 px-2 py-2 sm:gap-3 sm:px-4">
+      {/* Drag handle: in the row on phones, in the left gutter on larger screens. */}
+      <div className="flex w-5 shrink-0 items-center justify-center sm:absolute sm:-left-8 sm:top-1/2 sm:w-6 sm:-translate-y-1/2">
+        {handle}
+      </div>
+      <div className="flex h-10 shrink-0 items-center self-start">
         <TickBox
           checked={item.done}
           onChange={() => onToggle(item)}
@@ -177,23 +189,23 @@ function RowBody({
         <EditForm item={item} onSave={(patch) => onSave(item, patch)} onCancel={stopEditing} />
       ) : (
         <>
-          <div className="min-w-0 flex-1 py-2">
+          <div className="min-w-0 flex-1 py-2 sm:flex sm:items-center sm:gap-3">
             <button
               type="button"
               disabled={item.pending}
               onClick={() => setEditing(true)}
-              className="block w-full cursor-text text-left"
+              className="block min-w-0 flex-1 cursor-text text-left"
               aria-label={`Edit "${item.text}"`}
             >
               <span className="strike break-words text-[15px] leading-6">{item.text}</span>
             </button>
             {item.dueDate && (
-              <div className="mt-0.5">
+              <div className="mt-1 shrink-0 sm:mt-0">
                 <DueChip item={item} today={today} />
               </div>
             )}
           </div>
-          <div className="flex h-10 shrink-0 items-center gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+          <div className="flex h-10 shrink-0 items-center gap-0.5 self-start sm:w-0 sm:overflow-hidden sm:opacity-0 sm:transition-opacity sm:group-hover:w-auto sm:group-hover:opacity-100 sm:group-focus-within:w-auto sm:group-focus-within:opacity-100">
             <button
               ref={editButtonRef}
               type="button"
@@ -228,7 +240,7 @@ export function SortableItemRow(props: RowProps) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`relative rounded-xl px-1 ${isDragging ? "z-10 bg-surface shadow-lg ring-1 ring-line" : ""}`}
+      className={`relative ${isDragging ? "z-10 rounded-xl bg-surface shadow-lg ring-1 ring-line" : ""}`}
     >
       <RowBody
         {...props}
@@ -251,7 +263,7 @@ export function SortableItemRow(props: RowProps) {
 
 export function ItemRow(props: RowProps) {
   return (
-    <li className="rounded-xl px-1">
+    <li className="relative">
       <RowBody {...props} />
     </li>
   );

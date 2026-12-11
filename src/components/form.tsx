@@ -33,7 +33,7 @@ export function Field({ label, error, hint, trailingLabel, type, className, ...i
           type={isPassword && reveal ? "text" : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className={`block w-full rounded-lg border bg-surface px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-faint transition-colors focus:outline-none focus:ring-2 ${
+          className={`block w-full rounded-lg border bg-surface px-3.5 py-3 text-[15px] text-ink placeholder:text-ink-faint transition-colors focus:outline-none focus:ring-2 ${
             error
               ? "border-danger focus:ring-danger/30"
               : "border-line-strong focus:border-accent focus:ring-accent/25"
@@ -72,7 +72,7 @@ export function SubmitButton({ children, pendingText }: { children: React.ReactN
     <button
       type="submit"
       disabled={pending}
-      className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-[15px] font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-wait disabled:opacity-80"
+      className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-[15px] font-bold text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-wait disabled:opacity-80"
     >
       {pending && <LoaderCircle size={17} className="animate-spin" aria-hidden />}
       {pending ? pendingText : children}

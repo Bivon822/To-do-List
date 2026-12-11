@@ -7,7 +7,7 @@ export default function ListNotFound() {
       <p className="mt-2 max-w-md text-ink-muted">
         It may have been deleted, or the link points to a list that isn&apos;t yours.
       </p>
-      <Link href="/lists" className="mt-6 inline-block font-semibold text-accent underline-offset-4 hover:underline">
+      <Link href="/lists" className="mt-6 inline-block font-semibold text-accent-text underline-offset-4 hover:underline">
         Back to your lists
       </Link>
     </div>

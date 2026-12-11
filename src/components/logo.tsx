@@ -12,7 +12,7 @@ export function Logo({ className = "" }: { className?: string }) {
           strokeLinejoin="round"
         />
       </svg>
-      <span className="text-[19px] font-semibold tracking-[-0.03em]">Tick</span>
+      <span className="text-[20px] font-bold tracking-[-0.03em]">Tick</span>
     </span>
   );
 }

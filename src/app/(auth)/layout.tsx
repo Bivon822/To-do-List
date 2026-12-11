@@ -7,16 +7,19 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   if (await getCurrentUser()) redirect("/lists");
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <main className="flex flex-col px-6 py-8 sm:px-12">
+    <div className="grid min-h-dvh lg:grid-cols-2">
+      <main className="flex flex-col bg-surface px-6 py-8 sm:px-12">
         <Logo />
         <div className="flex flex-1 items-center">
-          <div className="mx-auto w-full max-w-sm py-10">{children}</div>
+          <div className="mx-auto w-full max-w-[400px] py-10">{children}</div>
         </div>
+        <p className="max-w-sm text-[13px] leading-relaxed text-ink-muted">
+          Your lists are saved to your account, so they&apos;re the same on your phone and your laptop.
+        </p>
       </main>
       <aside
         aria-hidden="true"
-        className="relative hidden overflow-hidden border-l border-line bg-surface-2 lg:flex lg:items-center lg:justify-center"
+        className="relative hidden overflow-hidden bg-accent-soft lg:flex lg:items-center lg:justify-center"
       >
         <DemoList />
       </aside>

@@ -38,7 +38,7 @@ function FirstList({ firstName }: { firstName: string | null }) {
                 setBusy(null);
               }
             }}
-            className="rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-sm font-medium hover:border-accent hover:text-accent disabled:opacity-60"
+            className="rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-sm font-medium hover:border-accent hover:text-accent-text disabled:opacity-60"
           >
             {busy === name ? "Creating…" : name}
           </button>

@@ -13,7 +13,7 @@ export function SignupForm() {
       <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.03em]">Create your account</h1>
       <p className="mt-2 text-ink-muted">
         Already have one?{" "}
-        <Link href="/login" className="font-medium text-accent underline-offset-4 hover:underline">
+        <Link href="/login" className="font-medium text-accent-text underline-offset-4 hover:underline">
           Log in
         </Link>
       </p>

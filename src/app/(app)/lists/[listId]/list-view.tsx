@@ -20,7 +20,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { restrictToParentElement, restrictToVerticalAxis } from "@dnd-kit/modifiers";
-import { CalendarPlus, ChevronLeft, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { useLists } from "@/components/lists-context";
 import { useToast } from "@/components/toast";
 import { useConfirm } from "@/components/confirm-dialog";
@@ -31,6 +31,32 @@ import type { ItemDTO } from "@/lib/data/items";
 import { ClearDateButton, ItemRow, SortableItemRow, type ClientItem } from "./item-row";
 
 type Filter = "all" | "open" | "done";
+
+/** Open items are shown in these groups, in this order. Manual order is kept inside each group. */
+type GroupKey = "overdue" | "today" | "upcoming" | "anytime";
+const GROUPS: { key: GroupKey; label: string }[] = [
+  { key: "overdue", label: "Overdue" },
+  { key: "today", label: "Today" },
+  { key: "upcoming", label: "Coming up" },
+  { key: "anytime", label: "Anytime" },
+];
+
+function groupFor(item: ClientItem, today: string | null): GroupKey {
+  if (!item.dueDate) return "anytime";
+  if (!today) return "upcoming";
+  if (item.dueDate < today) return "overdue";
+  if (item.dueDate === today) return "today";
+  return "upcoming";
+}
+
+/** "Friday, 11 December" for the page eyebrow. */
+function longDate(ymd: string) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+}
+
+const sectionHeading = "mb-2 px-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted";
+const card = "divide-y divide-line rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.03)]";
 
 let tempCounter = 0;
 
@@ -99,7 +125,7 @@ function useListTitle({ listId, name }: { listId: string; name: string }) {
         }}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "list-name-error" : "list-name-hint"}
-        className="-ml-2 w-full rounded-lg border border-accent bg-surface px-2 py-0.5 text-[28px] font-semibold tracking-[-0.03em] focus:outline-none focus:ring-2 focus:ring-accent/25 sm:text-[34px]"
+        className="-ml-2 w-full rounded-lg border border-accent bg-surface px-2 py-0.5 text-[30px] font-bold tracking-[-0.03em] focus:outline-none focus:ring-2 focus:ring-accent/25 sm:text-[40px]"
       />
       {error ? (
         <p id="list-name-error" className="mt-1 text-[13px] font-medium text-danger">
@@ -119,7 +145,7 @@ function useListTitle({ listId, name }: { listId: string; name: string }) {
         title="Rename list"
         className="group/title -ml-2 flex max-w-full items-center gap-2 rounded-lg px-2 py-0.5 text-left hover:bg-surface-2"
       >
-        <span className="break-words text-[28px] font-semibold leading-tight tracking-[-0.03em] sm:text-[34px]">
+        <span className="break-words text-[30px] font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">
           {name}
         </span>
         <Pencil
@@ -168,7 +194,7 @@ function AddItemForm({ onAdd }: { onAdd: (text: string, dueDate: string | null) 
   return (
     <form onSubmit={submit} noValidate>
       <div
-        className={`flex items-center gap-2 rounded-xl border bg-surface py-1.5 pl-3 pr-1.5 shadow-[0_1px_2px_rgb(23_32_51/0.04)] transition-colors focus-within:ring-2 ${
+        className={`flex items-center gap-2 rounded-xl border bg-surface py-2 pl-4 pr-2 shadow-[0_1px_3px_rgb(0_0_0/0.05)] transition-colors focus-within:ring-2 ${
           error ? "border-danger focus-within:ring-danger/25" : "border-line-strong focus-within:border-accent focus-within:ring-accent/20"
         }`}
       >
@@ -186,7 +212,7 @@ function AddItemForm({ onAdd }: { onAdd: (text: string, dueDate: string | null) 
             setText(e.target.value);
             if (error) setError(null);
           }}
-          placeholder="Add an item"
+          placeholder="Add an item, e.g. Pay school fees Friday"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "new-item-error" : undefined}
           className="min-w-0 flex-1 bg-transparent py-1.5 text-[16px] placeholder:text-ink-muted focus:outline-none"
@@ -226,14 +252,15 @@ function AddItemForm({ onAdd }: { onAdd: (text: string, dueDate: string | null) 
             }}
             aria-label="Add a due date"
             title="Add a due date"
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-2 hover:text-ink"
+            className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-line px-3 text-sm font-medium text-ink hover:bg-surface-2"
           >
-            <CalendarPlus size={18} aria-hidden />
+            <CalendarDays size={16} aria-hidden />
+            <span className="hidden sm:inline">Due date</span>
           </button>
         )}
         <button
           type="submit"
-          className="shrink-0 rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-hover"
+          className="h-10 shrink-0 rounded-lg bg-accent px-5 text-[15px] font-bold text-accent-ink hover:bg-accent-hover"
         >
           Add
         </button>
@@ -266,17 +293,17 @@ function FilterTabs({
     { value: "done", label: "Done" },
   ];
   return (
-    <div role="group" aria-label="Show items" className="inline-flex rounded-lg bg-surface-2 p-1 ring-1 ring-line">
+    <div role="group" aria-label="Show items" className="inline-flex rounded-xl bg-line/60 p-1">
       {options.map((o) => (
         <button
           key={o.value}
           aria-pressed={filter === o.value}
           onClick={() => setFilter(o.value)}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-            filter === o.value ? "bg-surface text-ink shadow-sm ring-1 ring-line" : "text-ink-muted hover:text-ink"
+          className={`rounded-lg px-4 py-1.5 text-sm transition-colors ${
+            filter === o.value ? "bg-surface font-semibold text-ink shadow-sm" : "font-medium text-ink-muted hover:text-ink"
           }`}
         >
-          {o.label} <span className="tabular-nums text-ink-faint">{counts[o.value]}</span>
+          {o.label} <span className="font-normal tabular-nums text-ink-muted">{counts[o.value]}</span>
         </button>
       ))}
     </div>
@@ -303,6 +330,23 @@ export function ListView({ listId, initialItems }: { listId: string; initialItem
   const openItems = useMemo(() => items.filter((i) => !i.done), [items]);
   const doneItems = useMemo(() => items.filter((i) => i.done), [items]);
   const overdueCount = today ? openItems.filter((i) => i.dueDate && i.dueDate < today).length : 0;
+  const groups = useMemo(() => {
+    const byKey = new Map<GroupKey, ClientItem[]>(GROUPS.map((g) => [g.key, []]));
+    for (const item of openItems) byKey.get(groupFor(item, today))!.push(item);
+    return GROUPS.map((g) => ({ ...g, items: byKey.get(g.key)! })).filter((g) => g.items.length > 0);
+  }, [openItems, today]);
+  function groupItemsOf(id: string | number) {
+    return groups.find((g) => g.items.some((i) => i.id === id))?.items ?? [];
+  }
+  function groupOfId(id: string | number) {
+    return groups.find((g) => g.items.some((i) => i.id === id))?.key;
+  }
+  function positionOf(id: string | number) {
+    return groupItemsOf(id).findIndex((i) => i.id === id) + 1;
+  }
+  function groupSize(id: string | number) {
+    return groupItemsOf(id).length;
+  }
 
   useEffect(() => {
     setCounts(listId, openItems.length, items.length);
@@ -444,6 +488,8 @@ export function ListView({ listId, initialItems }: { listId: string; initialItem
 
   async function onDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return;
+    // Items can only be reordered within their own group.
+    if (groupOfId(active.id) !== groupOfId(over.id)) return;
     const from = openItems.findIndex((i) => i.id === active.id);
     const to = openItems.findIndex((i) => i.id === over.id);
     if (from < 0 || to < 0) return;
@@ -469,8 +515,37 @@ export function ListView({ listId, initialItems }: { listId: string; initialItem
   const showOpen = filter !== "done";
   const showDone = filter !== "open";
 
+  const groupSections = groups.map((g) => {
+    const sortable = canDrag && g.items.length > 1;
+    const list = (
+      <ul aria-label={`${g.label} items`} className={card}>
+        {g.items.map((item) =>
+          sortable ? (
+            <SortableItemRow key={item.id} item={item} {...rowProps} />
+          ) : (
+            <ItemRow key={item.id} item={item} {...rowProps} />
+          ),
+        )}
+      </ul>
+    );
+    return (
+      <section key={g.key} aria-labelledby={`group-${g.key}`} className="mt-6 first:mt-0">
+        <h2 id={`group-${g.key}`} className={sectionHeading}>
+          {g.label} <span className="ml-1.5 tabular-nums">{g.items.length}</span>
+        </h2>
+        {sortable ? (
+          <SortableContext items={g.items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+            {list}
+          </SortableContext>
+        ) : (
+          list
+        )}
+      </section>
+    );
+  });
+
   const openSection =
-    openItems.length === 0 ? null : canDrag ? (
+    groups.length === 0 ? null : canDrag ? (
       <DndContext
         id={`dnd-${listId}`}
         sensors={sensors}
@@ -481,54 +556,50 @@ export function ListView({ listId, initialItems }: { listId: string; initialItem
           announcements: {
             onDragStart: ({ active }) => `Picked up ${itemName(active.id)}.`,
             onDragOver: ({ active, over }) =>
-              over ? `${itemName(active.id)} is now at position ${positionOf(over.id)} of ${openItems.length}.` : "",
+              over && groupOfId(active.id) === groupOfId(over.id)
+                ? `${itemName(active.id)} is now at position ${positionOf(over.id)} of ${groupSize(over.id)}.`
+                : "",
             onDragEnd: ({ active, over }) =>
-              over ? `Dropped ${itemName(active.id)} at position ${positionOf(over.id)}.` : "Reorder cancelled.",
+              over && groupOfId(active.id) === groupOfId(over.id)
+                ? `Dropped ${itemName(active.id)} at position ${positionOf(over.id)}.`
+                : "Reorder cancelled.",
             onDragCancel: () => "Reorder cancelled.",
           },
         }}
       >
-        <SortableContext items={openItems.map((i) => i.id)} strategy={verticalListSortingStrategy}>
-          <ul aria-label="Open items" className="relative">
-            {openItems.map((item) => (
-              <SortableItemRow key={item.id} item={item} {...rowProps} />
-            ))}
-          </ul>
-        </SortableContext>
+        {groupSections}
       </DndContext>
     ) : (
-      <ul aria-label="Open items">
-        {openItems.map((item) => (
-          <ItemRow key={item.id} item={item} {...rowProps} />
-        ))}
-      </ul>
+      groupSections
     );
 
   function itemName(id: string | number) {
     const it = items.find((i) => i.id === id);
     return it ? `"${it.text}"` : "item";
   }
-  function positionOf(id: string | number) {
-    return openItems.findIndex((i) => i.id === id) + 1;
-  }
 
   const progress = items.length ? Math.round((doneItems.length / items.length) * 100) : 0;
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-28 pt-5 sm:px-8 md:pt-12">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-6 sm:px-10 md:pt-12">
       <Link
         href="/lists"
-        className="-ml-1 mb-3 inline-flex items-center gap-0.5 rounded-md py-1 pr-2 text-sm font-medium text-accent md:hidden"
+        className="-ml-1 mb-3 inline-flex items-center gap-0.5 rounded-md py-1 pr-2 text-sm font-medium text-accent-text md:hidden"
       >
         <ChevronLeft size={18} aria-hidden />
         Lists
       </Link>
 
-      <div className="flex items-start gap-2">
-        {title.node}
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="mb-1 min-h-4 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+            {today ? longDate(today) : ""}
+          </p>
+          <div className="flex">{title.node}</div>
+        </div>
         <Menu
           label="List options"
-          triggerClassName="mt-1 flex size-10 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-2 hover:text-ink"
+          triggerClassName="flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:bg-surface-2 hover:text-ink"
           trigger={<MoreHorizontal size={20} aria-hidden />}
           items={[
             { label: "Rename list", icon: <Pencil size={16} aria-hidden />, onSelect: title.start },
@@ -537,41 +608,46 @@ export function ListView({ listId, initialItems }: { listId: string; initialItem
         />
       </div>
 
-      <div className="mt-2 flex items-center gap-3 text-sm text-ink-muted">
-        <p aria-live="polite">
-          <span className="font-semibold text-ink tabular-nums">{openItems.length}</span> open
-          {doneItems.length > 0 && (
-            <>
-              , <span className="tabular-nums">{doneItems.length}</span> done
-            </>
-          )}
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-muted">
+        <p aria-live="polite" className="flex gap-4">
+          <span>
+            <span className="font-bold text-ink tabular-nums">{openItems.length}</span> open
+          </span>
+          <span>
+            <span className="font-bold text-ink tabular-nums">{doneItems.length}</span> done
+          </span>
           {overdueCount > 0 && (
-            <>
-              , <span className="font-medium text-danger tabular-nums">{overdueCount} overdue</span>
-            </>
+            <span className="text-danger">
+              <span className="font-bold tabular-nums">{overdueCount}</span> overdue
+            </span>
           )}
         </p>
         {items.length > 0 && (
-          <div
-            className="h-1 max-w-32 flex-1 overflow-hidden rounded-full bg-line"
-            role="progressbar"
-            aria-label="Items done"
-            aria-valuenow={progress}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${progress}%` }} />
+          <div className="flex min-w-40 flex-1 items-center gap-3">
+            <div
+              className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"
+              role="progressbar"
+              aria-label="Items done"
+              aria-valuenow={progress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${progress}%` }} />
+            </div>
+            <span aria-hidden className="w-9 text-right font-medium tabular-nums text-ink">
+              {progress}%
+            </span>
           </div>
         )}
       </div>
 
-      <div className="mt-7">
+      <div className="mt-6">
         <AddItemForm onAdd={addItem} />
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-14 text-center">
-          <p className="text-[17px] font-medium">Nothing on this list yet</p>
+        <div className={`mt-10 px-6 py-12 text-center ${card}`}>
+          <p className="text-[17px] font-semibold">Nothing on this list yet</p>
           <p className="mt-1 text-ink-muted">Add your first item above. Tick it off when it&apos;s done.</p>
         </div>
       ) : (
@@ -585,14 +661,14 @@ export function ListView({ listId, initialItems }: { listId: string; initialItem
             {doneItems.length > 0 && (
               <button
                 onClick={clearCompleted}
-                className="rounded-lg px-2 py-1.5 text-sm font-medium text-ink-muted underline-offset-4 hover:text-danger hover:underline"
+                className="rounded-lg px-2 py-1.5 text-sm font-medium text-ink underline underline-offset-4 hover:text-danger"
               >
                 Clear completed
               </button>
             )}
           </div>
 
-          <div className="mt-3">
+          <div className="mt-6">
             {showOpen &&
               (openItems.length > 0 ? (
                 openSection
@@ -601,18 +677,14 @@ export function ListView({ listId, initialItems }: { listId: string; initialItem
               ) : null)}
 
             {showDone && doneItems.length > 0 && (
-              <section aria-labelledby="done-heading" className={filter === "all" ? "mt-6 border-t border-line pt-4" : ""}>
-                {filter === "all" && (
-                  <h2 id="done-heading" className="mb-1 px-2 text-sm font-semibold text-ink-muted">
-                    Completed
-                  </h2>
-                )}
-                {filter === "done" && (
-                  <h2 id="done-heading" className="sr-only">
-                    Completed
-                  </h2>
-                )}
-                <ul aria-label="Completed items">
+              <section
+                aria-labelledby="done-heading"
+                className={filter === "all" && openItems.length > 0 ? "mt-8" : ""}
+              >
+                <h2 id="done-heading" className={sectionHeading}>
+                  Completed <span className="ml-1.5 tabular-nums">{doneItems.length}</span>
+                </h2>
+                <ul aria-label="Completed items" className={card}>
                   {doneItems.map((item) => (
                     <ItemRow key={item.id} item={item} {...rowProps} />
                   ))}

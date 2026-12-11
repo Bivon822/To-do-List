@@ -18,11 +18,11 @@ export function UserMenu({ email, name, compact }: { email: string; name: string
       triggerClassName={
         compact
           ? "flex size-10 items-center justify-center rounded-full"
-          : "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left hover:bg-surface-2"
+          : "flex w-full items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 text-left hover:bg-surface-2"
       }
       trigger={
         <>
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-text">
             {initial}
           </span>
           {!compact && (

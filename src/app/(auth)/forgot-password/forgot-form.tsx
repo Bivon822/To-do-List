@@ -18,7 +18,7 @@ export function ForgotForm() {
       {state.success ? (
         <div className="mt-8 space-y-6">
           <FormAlert tone="success">{state.success}</FormAlert>
-          <Link href="/login" className="inline-block font-medium text-accent underline-offset-4 hover:underline">
+          <Link href="/login" className="inline-block font-medium text-accent-text underline-offset-4 hover:underline">
             Back to log in
           </Link>
         </div>
@@ -38,7 +38,7 @@ export function ForgotForm() {
           />
           <SubmitButton pendingText="Sending link…">Send reset link</SubmitButton>
           <p className="text-center text-sm">
-            <Link href="/login" className="font-medium text-accent underline-offset-4 hover:underline">
+            <Link href="/login" className="font-medium text-accent-text underline-offset-4 hover:underline">
               Back to log in
             </Link>
           </p>

@@ -1,11 +1,18 @@
+# Dependencies and build output
 node_modules/
 .next/
 out/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
+
+# Environment files hold secrets (database URL, Gmail app password).
+# Never commit them. Only the blank template .env.example is tracked.
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Misc
 .DS_Store
 npm-debug.log*
+.vercel

@@ -3,31 +3,34 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Palette: cool "ink on paper". Cobalt is the single action colour; done items
-  fade to slate; red and amber are reserved for due dates.
+  Palette: warm "paper and leaf". Leaf green is the single action colour
+  (with a darker shade for green text so it stays readable); done items fade
+  to grey; red and amber are reserved for due dates.
 */
 :root {
-  --paper: #f3f5f9;
+  --paper: #f5f5f2;
   --surface: #ffffff;
-  --surface-2: #f8f9fc;
-  --ink: #172033;
-  --ink-muted: #5b6475;
-  --ink-faint: #8a93a5;
-  --line: #dde2eb;
-  --line-strong: #c7cedb;
-  --accent: #2b48d4;
-  --accent-hover: #2340c4;
-  --accent-ink: #ffffff;
-  --accent-soft: #e8ecfd;
-  --danger: #c5303b;
-  --danger-soft: #fdecee;
-  --warn: #9a5f0c;
-  --warn-soft: #fdf3e2;
-  --focus: #2b48d4;
+  --surface-2: #f1f1ed;
+  --ink: #161714;
+  --ink-muted: #5d5f58;
+  --ink-faint: #8d8f87;
+  --line: #e7e7e2;
+  --line-strong: #d3d4cd;
+  --accent: #7ac143;
+  --accent-hover: #6db236;
+  --accent-ink: #11210a;
+  --accent-soft: #e8f3dc;
+  --accent-text: #3d7a1b;
+  --danger: #c8302c;
+  --danger-soft: #fdeaea;
+  --warn: #8a5a00;
+  --warn-soft: #fdf2cf;
+  --focus: #3d7a1b;
   color-scheme: light;
 }
 
 .dark {
+  /* Dark theme: deep navy with a periwinkle accent. */
   --paper: #0e1320;
   --surface: #151b2b;
   --surface-2: #1a2134;
@@ -40,6 +43,7 @@
   --accent-hover: #93a6ff;
   --accent-ink: #0e1320;
   --accent-soft: #1f2849;
+  --accent-text: #93a6ff;
   --danger: #ff6b74;
   --danger-soft: #3a1a20;
   --warn: #e7a744;
@@ -61,6 +65,7 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warn: var(--warn);
@@ -132,7 +137,7 @@ body {
 
 /* Native <dialog> backdrop */
 dialog::backdrop {
-  background: rgb(14 19 32 / 0.45);
+  background: rgb(18 20 16 / 0.45);
 }
 
 /* Hide the default calendar icon tint mismatch in dark mode */
