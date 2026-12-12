@@ -13,7 +13,7 @@ export function useTheme() {
     const next = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.toggle("dark", next);
     try {
-      localStorage.setItem("theme", next ? "dark" : "light");
+      sessionStorage.setItem("theme", next ? "dark" : "light");
     } catch {}
     setDark(next);
   };

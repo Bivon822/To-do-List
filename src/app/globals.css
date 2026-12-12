@@ -18,7 +18,7 @@
   --line-strong: #d3d4cd;
   --accent: #7ac143;
   --accent-hover: #6db236;
-  --accent-ink: #11210a;
+  --accent-ink: #ffffff;
   --accent-soft: #e8f3dc;
   --accent-text: #3d7a1b;
   --danger: #c8302c;
@@ -30,7 +30,7 @@
 }
 
 .dark {
-  /* Dark theme: deep navy with a periwinkle accent. */
+  /* Dark theme: deep navy with a periwinkle accent. Only on when the user picks it. */
   --paper: #0e1320;
   --surface: #151b2b;
   --surface-2: #1a2134;

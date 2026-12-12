@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f5f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1320" },
-  ],
+  themeColor: "#f5f5f2",
 };
 
-// Runs before paint so the saved theme is applied without a flash.
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();`;
+// The app always launches in the light theme, whatever the system setting.
+// Dark mode is only used if the user switched to it in this browser tab
+// (kept in sessionStorage so it survives page changes and refreshes, but not a new launch).
+// Runs before paint so a chosen dark theme is applied without a flash.
+const themeScript = `(function(){try{localStorage.removeItem('theme');if(sessionStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
